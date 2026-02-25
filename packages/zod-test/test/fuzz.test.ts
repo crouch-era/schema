@@ -490,3 +490,81 @@ vi.describe('〖️⛳️〗‹‹‹ ❲@traversable/zod-test❳ string formats
 		);
 	});
 });
+
+vi.describe('〖️⛳️〗‹‹‹ ❲@traversable/zod-test❳ integer constraints', () => {
+	const numRuns = 200;
+
+	vi.test('〖️⛳️〗› ❲zxTest.fuzz❳: z.number().int().positive()', () => {
+		const schema = z.number().int().positive();
+		fc.assert(
+			fc.property(zxTest.fuzz(schema), (data) => {
+				vi.assert.isTrue(schema.safeParse(data).success, `Failed for: ${data}`);
+				vi.assert.isTrue(data > 0, `Expected positive, got: ${data}`);
+			}),
+			{ numRuns },
+		);
+	});
+
+	vi.test('〖️⛳️〗› ❲zxTest.fuzz❳: z.number().int().nonnegative()', () => {
+		const schema = z.number().int().nonnegative();
+		fc.assert(
+			fc.property(zxTest.fuzz(schema), (data) => {
+				vi.assert.isTrue(schema.safeParse(data).success, `Failed for: ${data}`);
+				vi.assert.isTrue(data >= 0, `Expected nonnegative, got: ${data}`);
+			}),
+			{ numRuns },
+		);
+	});
+
+	vi.test('〖️⛳️〗› ❲zxTest.fuzz❳: z.number().int().negative()', () => {
+		const schema = z.number().int().negative();
+		fc.assert(
+			fc.property(zxTest.fuzz(schema), (data) => {
+				vi.assert.isTrue(schema.safeParse(data).success, `Failed for: ${data}`);
+				vi.assert.isTrue(data < 0, `Expected negative, got: ${data}`);
+			}),
+			{ numRuns },
+		);
+	});
+
+	vi.test('〖️⛳️〗› ❲zxTest.fuzz❳: z.number().int().nonpositive()', () => {
+		const schema = z.number().int().nonpositive();
+		fc.assert(
+			fc.property(zxTest.fuzz(schema), (data) => {
+				vi.assert.isTrue(schema.safeParse(data).success, `Failed for: ${data}`);
+				vi.assert.isTrue(data <= 0, `Expected nonpositive, got: ${data}`);
+			}),
+			{ numRuns },
+		);
+	});
+
+	vi.test('〖️⛳️〗› ❲zxTest.fuzz❳: z.number().int().min(5).max(10)', () => {
+		const schema = z.number().int().min(5).max(10);
+		fc.assert(
+			fc.property(zxTest.fuzz(schema), (data) => {
+				vi.assert.isTrue(schema.safeParse(data).success, `Failed for: ${data}`);
+				vi.assert.isTrue(
+					data >= 5 && data <= 10,
+					`Expected 5..10, got: ${data}`,
+				);
+			}),
+			{ numRuns },
+		);
+	});
+
+	vi.test(
+		'〖️⛳️〗› ❲zxTest.fuzz❳: z.number().int().positive() in object',
+		() => {
+			const schema = z.object({
+				limit: z.number().int().positive().optional(),
+				offset: z.number().int().nonnegative().optional(),
+			});
+			fc.assert(
+				fc.property(zxTest.fuzz(schema), (data) => {
+					vi.assert.isTrue(schema.safeParse(data).success);
+				}),
+				{ numRuns },
+			);
+		},
+	);
+});
